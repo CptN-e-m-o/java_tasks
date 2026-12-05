@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
+import static org.hamcrest.Matchers.endsWith;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,38 +30,65 @@ class UserControllerTest {
     private UserService userService;
 
 
+
     @Test
     void getAllUsers_returnsUsers() throws Exception {
         User user = new User("Ivan", "ivan@test.com", 25);
+        ReflectionTestUtils.setField(user, "id", 1L);
 
         when(userService.getAllUsers())
                 .thenReturn(List.of(user));
 
         mockMvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].name").value("Ivan"))
-                .andExpect(jsonPath("$[0].email").value("ivan@test.com"))
-                .andExpect(jsonPath("$[0].age").value(25));
+                .andExpect(jsonPath(
+                        "$._embedded.userResponseList[0].id"
+                ).value(1))
+                .andExpect(jsonPath(
+                        "$._embedded.userResponseList[0].name"
+                ).value("Ivan"))
+                .andExpect(jsonPath(
+                        "$._embedded.userResponseList[0].email"
+                ).value("ivan@test.com"))
+                .andExpect(jsonPath(
+                        "$._embedded.userResponseList[0].age"
+                ).value(25))
+                .andExpect(jsonPath(
+                        "$._embedded.userResponseList[0]._links.self.href",
+                        endsWith("/api/users/1")))
+                .andExpect(jsonPath(
+                        "$._links.self.href",
+                        endsWith("/api/users")));
 
         verify(userService).getAllUsers();
     }
 
+
+
     @Test
     void getUserById_whenUserExists_returnsUser() throws Exception {
         Long id = 1L;
+
         User user = new User("Ivan", "ivan@test.com", 25);
+        ReflectionTestUtils.setField(user, "id", id);
 
         when(userService.getUserById(id))
                 .thenReturn(Optional.of(user));
 
         mockMvc.perform(get("/api/users/{id}", id))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Ivan"))
                 .andExpect(jsonPath("$.age").value(25))
-                .andExpect(jsonPath("$.email").value("ivan@test.com"));
+                .andExpect(jsonPath("$.email").value("ivan@test.com"))
+                .andExpect(jsonPath("$._links.self.href",
+                        endsWith("/api/users/1")))
+                .andExpect(jsonPath("$._links.users.href",
+                        endsWith("/api/users")));
 
         verify(userService).getUserById(id);
     }
+
 
     @Test
     void getUserById_whenUserNotFound_returns404() throws Exception {

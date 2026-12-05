@@ -1,1 +1,4 @@
 org\example\userservice\repository\UserRepositoryTest.class
+org\example\userservice\controller\UserControllerTest.class
+org\example\userservice\dao\UserDaoImplTest.class
+org\example\userservice\service\UserServiceTest.class

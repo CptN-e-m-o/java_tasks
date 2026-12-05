@@ -1,5 +1,6 @@
 C:\KPO_Kurs\Aston_intensiv\src\main\java\org\example\userservice\config\HibernateUtil.java
 C:\KPO_Kurs\Aston_intensiv\src\main\java\org\example\userservice\config\KafkaTopicConfig.java
+C:\KPO_Kurs\Aston_intensiv\src\main\java\org\example\userservice\config\OpenApiConfig.java
 C:\KPO_Kurs\Aston_intensiv\src\main\java\org\example\userservice\controller\UserController.java
 C:\KPO_Kurs\Aston_intensiv\src\main\java\org\example\userservice\dao\UserDao.java
 C:\KPO_Kurs\Aston_intensiv\src\main\java\org\example\userservice\dao\UserDaoImpl.java
